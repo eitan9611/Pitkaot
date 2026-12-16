@@ -114,7 +114,7 @@ html{touch-action:manipulation}
 .ed-tags{margin-bottom:16px}
 .n-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .n-tags span{font-size:13px;line-height:1;padding:5px 10px;border-radius:10px;background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent)}
-.dim-btn[aria-pressed=true]{color:var(--accent)}
+.dim-btn[aria-pressed=true],#btnBullet[aria-pressed=true]{color:var(--accent)}
 .dimmer{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40}
 .dimbar{position:fixed;top:10px;inset-inline:12px;z-index:41;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;padding-inline-start:16px;border-radius:20px;background:var(--sheet);color:var(--muted);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .dimbar svg{flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
@@ -208,6 +208,7 @@ html{touch-action:manipulation}
       <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </button>
     <span class="spacer"></span>
+    <button id="btnBullet" class="icon-btn" aria-label="נקודה בתחילת השורה" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h11M4 12h11M4 18h11"/><circle cx="19" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg></button>
     <button class="icon-btn dim-btn" aria-label="בהירות" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></button>
     <button class="icon-btn fs-btn" aria-label="מסך מלא" hidden><svg class="ic-enter" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="ic-exit" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
     <button id="btnPin" class="icon-btn" aria-label="הצמדה לראש הרשימה" aria-pressed="false">
@@ -676,6 +677,54 @@ window.onSharedText = json => {
   openEditor(n, false);
   snack('נוצר פתק חדש מהטקסט ששיתפת');
 };
+
+/* ---------- bullet button ---------- */
+// Puts "• " at the start of the line (or of every selected line); tapping again takes it away.
+const BULLET_RE = /^(\s*)[•\-–*]\s+/;
+const bulletBtn = $('#btnBullet');
+function replaceInBody(start, end, text) {
+  bodyEl.setSelectionRange(start, end);
+  if (!document.execCommand('insertText', false, text)) {        // keeps the keyboard's undo working
+    bodyEl.setRangeText(text, start, end, 'end');
+    bodyEl.dispatchEvent(new Event('input'));
+  }
+}
+function toggleBullets() {
+  if (!current) return;
+  if (document.activeElement !== bodyEl) { bodyEl.focus(); const L = bodyEl.value.length; bodyEl.setSelectionRange(L, L); }
+  const v = bodyEl.value, s = bodyEl.selectionStart, e = bodyEl.selectionEnd;
+  const start = v.lastIndexOf('\n', s - 1) + 1;
+  const endFrom = (e > s && v[e - 1] === '\n') ? e - 1 : e;
+  let end = v.indexOf('\n', endFrom); if (end < 0) end = v.length;
+  const lines = v.slice(start, end).split('\n');
+  const filled = lines.filter(l => l.trim());
+  const allOn = filled.length > 0 && filled.every(l => BULLET_RE.test(l));
+  const out = lines.map(l => {
+    if (allOn) { const m = l.match(BULLET_RE); return m ? m[1] + l.slice(m[0].length) : l; }
+    if (lines.length > 1 && !l.trim()) return l;                 // leave empty lines of a selection alone
+    if (BULLET_RE.test(l)) return l;
+    const ind = l.match(/^\s*/)[0];
+    return ind + '• ' + l.slice(ind.length);
+  });
+  const text = out.join('\n');
+  replaceInBody(start, end, text);
+  if (s === e && lines.length === 1) {
+    const pos = Math.max(start, s + text.length - (end - start));
+    bodyEl.setSelectionRange(pos, pos);
+  } else {
+    bodyEl.setSelectionRange(start, start + text.length);
+  }
+  updateBulletBtn();
+}
+function updateBulletBtn() {
+  const v = bodyEl.value, s = bodyEl.selectionStart;
+  const ls = v.lastIndexOf('\n', s - 1) + 1;
+  let le = v.indexOf('\n', s); if (le < 0) le = v.length;
+  bulletBtn.setAttribute('aria-pressed', String(document.activeElement === bodyEl && BULLET_RE.test(v.slice(ls, le))));
+}
+bulletBtn.addEventListener('mousedown', e => e.preventDefault());   // keep the keyboard and the cursor
+bulletBtn.addEventListener('click', toggleBullets);
+['keyup', 'click', 'focus', 'blur', 'input'].forEach(t => bodyEl.addEventListener(t, updateBulletBtn));
 
 /* ---------- brightness ---------- */
 // A web page cannot change the phone's own brightness, so this lays a dark layer over the app.
