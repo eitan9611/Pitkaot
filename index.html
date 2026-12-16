@@ -104,7 +104,23 @@ html{touch-action:manipulation}
 .ed-body{padding:6px 24px 45vh;cursor:text}
 .ed-title{display:block;width:100%;border:0;background:none;padding:6px 0 4px;font-family:var(--serif);font-weight:600;font-size:27px;line-height:1.35;unicode-bidi:plaintext;text-align:start;caret-color:var(--accent)}
 .ed-title::placeholder,.ed-text::placeholder{color:var(--faint);opacity:1}
-.ed-meta{display:flex;gap:14px;margin:0 0 16px;font-size:13px;color:var(--faint);min-height:20px}
+.ed-meta{display:flex;gap:14px;margin:0 0 10px;font-size:13px;color:var(--faint);min-height:20px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;margin:0 0 14px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 15px;border-radius:18px;background:var(--field);color:var(--muted);font-size:15px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.chip.add{background:none;border:1.5px dashed var(--faint)}
+.chip-input{flex:none;width:140px;height:36px;padding:0 14px;border-radius:18px;border:1.5px solid var(--accent);background:var(--sheet);color:var(--ink);font-size:16px}
+.ed-tags{margin-bottom:16px}
+.n-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.n-tags span{font-size:13px;line-height:1;padding:5px 10px;border-radius:10px;background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent)}
+.dim-btn[aria-pressed=true]{color:var(--accent)}
+.dimmer{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40}
+.dimbar{position:fixed;top:10px;inset-inline:12px;z-index:41;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;padding-inline-start:16px;border-radius:20px;background:var(--sheet);color:var(--muted);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.dimbar svg{flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.dimbar .lo{width:16px;height:16px}.dimbar .hi{width:24px;height:24px}
+.dimbar input{flex:1;min-width:0;height:36px;accent-color:var(--accent)}
+.dimbar .icon-btn{width:40px;height:40px}
 .ed-text{
   display:block;width:100%;min-height:55vh;border:0;background:none;padding:0;margin:0;resize:none;overflow:hidden;
   font-family:var(--body-font);font-size:var(--body-size);line-height:var(--body-lh);
@@ -158,6 +174,7 @@ html{touch-action:manipulation}
   <header class="list-head">
     <h1>פתקים</h1>
     <div class="head-tools">
+      <button class="icon-btn dim-btn" aria-label="בהירות" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></button>
       <button class="icon-btn fs-btn" aria-label="מסך מלא" hidden><svg class="ic-enter" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="ic-exit" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
       <button id="btnSettings" class="icon-btn" aria-label="הגדרות">
         <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
@@ -177,6 +194,7 @@ html{touch-action:manipulation}
       <svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M6 6l12 12M18 6 6 18"/></svg>
     </button>
   </label>
+  <div id="filters" class="chips" hidden></div>
   <ul id="notes" class="notes"></ul>
   <div id="empty" class="empty" hidden></div>
   <button id="fab" class="fab" aria-label="פתק חדש">
@@ -190,6 +208,7 @@ html{touch-action:manipulation}
       <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </button>
     <span class="spacer"></span>
+    <button class="icon-btn dim-btn" aria-label="בהירות" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></button>
     <button class="icon-btn fs-btn" aria-label="מסך מלא" hidden><svg class="ic-enter" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="ic-exit" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
     <button id="btnPin" class="icon-btn" aria-label="הצמדה לראש הרשימה" aria-pressed="false">
       <svg viewBox="0 0 24 24"><path d="M7 3.5h10v17l-5-4-5 4z"/></svg>
@@ -204,6 +223,7 @@ html{touch-action:manipulation}
   <div id="edBody" class="ed-body">
     <input id="title" class="ed-title" placeholder="כותרת" autocomplete="off" enterkeyhint="next" aria-label="כותרת">
     <p id="meta" class="ed-meta"></p>
+    <div id="edTags" class="chips ed-tags"></div>
     <textarea id="body" class="ed-text" placeholder="כתיבה כאן…" dir="rtl" aria-label="תוכן הפתק"></textarea>
   </div>
 </section>
@@ -231,6 +251,13 @@ And English lines align to the left on their own.</div>
   </div>
 </section>
 
+<div id="dimmer" class="dimmer" aria-hidden="true"></div>
+<div id="dimBar" class="dimbar" role="group" aria-label="בהירות" hidden>
+  <svg class="lo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+  <input id="dimRange" type="range" min="15" max="100" step="1" value="100" aria-label="בהירות המסך">
+  <svg class="hi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+  <button id="dimClose" class="icon-btn" aria-label="סגירה"><svg viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</div>
 <div id="snack" class="snack" role="status" hidden><span id="snackText"></span><button id="snackAction" hidden></button></div>
 <input id="fileIn" type="file" accept=".json,application/json,text/plain" hidden>
 
@@ -244,15 +271,17 @@ const WEB = !A;                            // running as an installed web app
 const KEY = 'pitkaot.v1';
 const SIZE_MIN = 15, SIZE_MAX = 26;
 
-const state = { notes: [], settings: { theme: 'auto', font: 'sans', size: 18, fullscreen: false } };
+const state = { notes: [], settings: { theme: 'auto', font: 'sans', size: 18, fullscreen: false, dim: 0 } };
 let current = null, currentIsNew = false, saveTimer = null, listScroll = 0, query = '', persistAsked = false, afterLeave = null;
 
 /* ---------- storage ---------- */
 const isEmpty = n => !n.title.trim() && !n.body.trim();
 const validNote = n => n && typeof n.id === 'string' && (typeof n.title === 'string' || typeof n.body === 'string');
+const cleanTag = t => String(t).replace(/^#+/, '').replace(/\s+/g, ' ').trim().slice(0, 24);
 const normalize = n => ({
   id: n.id, title: String(n.title || ''), body: String(n.body || ''),
-  created: +n.created || Date.now(), updated: +n.updated || Date.now(), pinned: !!n.pinned
+  created: +n.created || Date.now(), updated: +n.updated || Date.now(), pinned: !!n.pinned,
+  tags: Array.isArray(n.tags) ? [...new Set(n.tags.map(cleanTag).filter(Boolean))] : []
 });
 function load() {
   let raw = '';
@@ -324,7 +353,9 @@ function renderList() {
   const total = state.notes.length;
   $('#count').textContent = total ? plural(total, 'פתק אחד', 'פתקים') : '';
   const q = norm(query.trim());
-  const items = sorted().filter(n => !q || norm(n.title + '\n' + n.body).includes(q));
+  renderFilters();
+  const items = sorted().filter(n => (!tagFilter || n.tags.includes(tagFilter)) &&
+    (!q || norm(n.title + '\n' + n.body + '\n' + n.tags.join(' ')).includes(q)));
   let html = '', sawPinned = false;
   for (const n of items) {
     if (sawPinned && !n.pinned) { html += '<li class="group-gap" aria-hidden="true"></li>'; sawPinned = false; }
@@ -333,12 +364,17 @@ function renderList() {
     html += `<li><button class="note${n.pinned ? ' pinned' : ''}" data-id="${esc(n.id)}">`
       + `<span class="n-top"><span class="n-title">${esc(p.title)}</span><time class="n-time">${listDate(n.updated)}</time></span>`
       + (p.prev.length ? `<span class="n-prev" dir="${startsRtl(p.prev[0]) ? 'rtl' : 'ltr'}">${p.prev.map(l => `<bdi>${esc(l)}</bdi>`).join('   ')}</span>` : '')
+      + (n.tags.length ? `<span class="n-tags">${n.tags.map(t => `<span>${esc(t)}</span>`).join('')}</span>` : '')
       + `</button></li>`;
   }
   $('#notes').innerHTML = html;
   const empty = $('#empty');
   if (!total) { empty.innerHTML = '<b>עוד אין כאן פתקים</b>הכפתור + פותח פתק חדש.'; empty.hidden = false; }
-  else if (!items.length) { empty.innerHTML = `לא נמצא פתק שמכיל "${esc(query.trim())}".`; empty.hidden = false; }
+  else if (!items.length) {
+    empty.innerHTML = query.trim() ? `לא נמצא פתק שמכיל "${esc(query.trim())}".`
+      : `אין עדיין פתקים עם התגית "${esc(tagFilter)}". פתק חדש שתפתח עכשיו יקבל אותה.`;
+    empty.hidden = false;
+  }
   else empty.hidden = true;
 }
 $('#notes').addEventListener('click', e => {
@@ -348,6 +384,100 @@ $('#notes').addEventListener('click', e => {
 });
 $('#q').addEventListener('input', e => { query = e.target.value; $('#qClear').hidden = !query; renderList(); });
 $('#qClear').addEventListener('click', e => { e.preventDefault(); query = ''; $('#q').value = ''; $('#qClear').hidden = true; renderList(); });
+
+/* ---------- tags ---------- */
+let tagFilter = '';
+function allTags() {
+  const count = new Map();
+  for (const n of state.notes) for (const t of n.tags) count.set(t, (count.get(t) || 0) + 1);
+  return [...count.keys()].sort((a, b) => (count.get(b) - count.get(a)) || a.localeCompare(b, 'he'));
+}
+const chip = (label, tag, on) => `<button class="chip" data-tag="${esc(tag)}" aria-pressed="${on}">${esc(label)}</button>`;
+function renderFilters() {
+  const tags = allTags();
+  if (tagFilter && !tags.includes(tagFilter)) tagFilter = '';
+  const box = $('#filters');
+  box.hidden = !tags.length;
+  box.innerHTML = tags.length ? chip('הכל', '', !tagFilter) + tags.map(t => chip(t, t, t === tagFilter)).join('') : '';
+}
+$('#filters').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  tagFilter = b.dataset.tag === tagFilter ? '' : b.dataset.tag;
+  renderList();
+});
+function renderEdTags() {
+  if (!current) return;
+  const others = allTags().filter(t => !current.tags.includes(t));
+  $('#edTags').innerHTML = current.tags.map(t => chip(t, t, true)).join('') + others.map(t => chip(t, t, false)).join('')
+    + '<button class="chip add" data-add="1">+ תגית</button>';
+}
+// tapping a tag while writing keeps the keyboard open
+$('#edTags').addEventListener('mousedown', e => { if (e.target.closest('.chip')) e.preventDefault(); });
+$('#edTags').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b || !current) return;
+  if (b.dataset.add) { startNewTag(b); return; }
+  const t = b.dataset.tag;
+  current.tags = current.tags.includes(t) ? current.tags.filter(x => x !== t) : [...current.tags, t];
+  touch(); renderEdTags();
+});
+function startNewTag(btn) {
+  const inp = document.createElement('input');
+  inp.className = 'chip-input'; inp.placeholder = 'שם התגית'; inp.maxLength = 24;
+  inp.enterKeyHint = 'done'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'שם התגית החדשה');
+  btn.replaceWith(inp); inp.focus();
+  let done = false;
+  const finish = keep => {
+    if (done) return; done = true;
+    const t = cleanTag(inp.value);
+    if (keep && t && current && !current.tags.includes(t)) { current.tags = [...current.tags, t]; touch(); }
+    renderEdTags();
+  };
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+    else if (e.key === 'Escape') finish(false);
+  });
+  inp.addEventListener('blur', () => finish(true));
+}
+
+/* ---------- lists that continue by themselves ---------- */
+// "- ", "• ", "1. ", "2) ", "א. ", "ב) " ... Enter adds the next marker; Enter on an empty item ends the list.
+const LIST_RE = /^(\s*)(?:([-–•*])|(\d{1,3})([.)])|([א-ת]{1,2})([.)]))\s+(.*)$/;
+const HEB_ONES = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'];
+const HEB_TENS = ['', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ'];
+function numToHeb(n) {
+  if (n < 1 || n > 99) return '';
+  if (n === 15) return 'טו';
+  if (n === 16) return 'טז';
+  return HEB_TENS[Math.floor(n / 10)] + HEB_ONES[n % 10];
+}
+function hebToNum(s) {
+  let n = 0;
+  for (const c of s) {
+    const o = HEB_ONES.indexOf(c), t = HEB_TENS.indexOf(c);
+    if (o > 0) n += o; else if (t > 0) n += t * 10; else return 0;
+  }
+  return numToHeb(n) === s ? n : 0;       // only real Hebrew numerals, not short words
+}
+function continueList() {
+  const v = bodyEl.value, s = bodyEl.selectionStart;
+  if (s !== bodyEl.selectionEnd || v[s - 1] !== '\n') return;
+  const prevStart = v.lastIndexOf('\n', s - 2) + 1;
+  const m = v.slice(prevStart, s - 1).match(LIST_RE);
+  if (!m) return;
+  const [, indent, bullet, num, numSep, heb, hebSep, rest] = m;
+  let marker;
+  if (bullet) marker = bullet;
+  else if (num) marker = (parseInt(num, 10) + 1) + numSep;
+  else { const k = hebToNum(heb); if (!k || !numToHeb(k + 1)) return; marker = numToHeb(k + 1) + hebSep; }
+  const lineEnd = v.indexOf('\n', s);
+  const after = v.slice(s, lineEnd < 0 ? v.length : lineEnd);
+  if (!rest.trim() && !after.trim()) {
+    bodyEl.setSelectionRange(prevStart, s);          // empty item: drop its marker and end the list
+    document.execCommand('delete');
+  } else {
+    document.execCommand('insertText', false, indent + marker + ' ');
+  }
+}
 
 /* ---------- editor ---------- */
 const titleEl = $('#title'), bodyEl = $('#body');
@@ -363,7 +493,7 @@ function autosize() {
 function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function createNote(title = '', body = '') {
   const now = Date.now();
-  const n = { id: newId(), title, body, created: now, updated: now, pinned: false };
+  const n = { id: newId(), title, body, created: now, updated: now, pinned: false, tags: [] };
   state.notes.push(n);
   return n;
 }
@@ -392,7 +522,7 @@ function openEditor(n, isNew) {
   listScroll = window.scrollY;
   current = n; currentIsNew = isNew;
   titleEl.value = n.title; bodyEl.value = n.body;
-  updatePin(); updateMeta();
+  updatePin(); updateMeta(); renderEdTags();
   show('editor'); window.scrollTo(0, 0); autosize();
   if (WEB) history.pushState({ s: 'editor' }, '');
   if (isNew) bodyEl.focus();
@@ -414,11 +544,18 @@ function doCloseEditor() {
 function touch() { current.updated = Date.now(); scheduleSave(); updateMeta(); }
 titleEl.addEventListener('input', () => { current.title = titleEl.value; touch(); });
 titleEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); bodyEl.focus(); bodyEl.setSelectionRange(0, 0); } });
-bodyEl.addEventListener('input', () => { current.body = bodyEl.value; touch(); autosize(); });
+bodyEl.addEventListener('input', e => {
+  if (e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') continueList();
+  current.body = bodyEl.value; touch(); autosize();
+});
 $('#edBody').addEventListener('click', e => {
   if (e.target.id === 'edBody' || e.target.id === 'meta') { bodyEl.focus(); const L = bodyEl.value.length; bodyEl.setSelectionRange(L, L); }
 });
-$('#fab').addEventListener('click', () => openEditor(createNote(), true));
+$('#fab').addEventListener('click', () => {
+  const n = createNote();
+  if (tagFilter) n.tags = [tagFilter];          // a new note joins the tag you are looking at
+  openEditor(n, true);
+});
 $('#btnBack').addEventListener('click', () => closeEditor());
 $('#btnPin').addEventListener('click', () => {
   current.pinned = !current.pinned; persist(); updatePin();
@@ -540,6 +677,32 @@ window.onSharedText = json => {
   snack('נוצר פתק חדש מהטקסט ששיתפת');
 };
 
+/* ---------- brightness ---------- */
+// A web page cannot change the phone's own brightness, so this lays a dark layer over the app.
+// With the phone's brightness low as well, the screen gets darker than the phone allows by itself.
+const dimmer = $('#dimmer'), dimBar = $('#dimBar'), dimRange = $('#dimRange');
+const dimButtons = document.querySelectorAll('.dim-btn');
+let dimTimer = null;
+function applyDim() {
+  const d = Math.min(85, Math.max(0, Math.round(+state.settings.dim || 0)));
+  state.settings.dim = d;
+  dimmer.style.opacity = d / 100;
+  dimRange.value = 100 - d;
+  dimButtons.forEach(b => b.setAttribute('aria-pressed', String(d > 0)));
+}
+function armDimClose() { clearTimeout(dimTimer); dimTimer = setTimeout(closeDim, 5000); }
+function openDim() { dimBar.hidden = false; armDimClose(); }
+function closeDim() { if (dimBar.hidden) return; dimBar.hidden = true; clearTimeout(dimTimer); persist(); }
+dimButtons.forEach(b => {
+  b.addEventListener('mousedown', e => e.preventDefault());     // keep the keyboard open while writing
+  b.addEventListener('click', () => { if (dimBar.hidden) openDim(); else closeDim(); });
+});
+dimRange.addEventListener('input', () => { state.settings.dim = 100 - +dimRange.value; applyDim(); armDimClose(); });
+$('#dimClose').addEventListener('click', closeDim);
+document.addEventListener('pointerdown', e => {
+  if (!dimBar.hidden && !e.target.closest('#dimBar') && !e.target.closest('.dim-btn')) closeDim();
+}, true);
+
 /* ---------- full screen ---------- */
 // The button hides the phone's status bar and navigation bar. The choice is remembered:
 // while it is on, the next tap brings full screen back after the phone has left it
@@ -596,6 +759,7 @@ window.handleBack = () => {
 /* ---------- start ---------- */
 load();
 applySettings();
+applyDim();
 renderList();
 if (A && A.takeSharedText) { const t = A.takeSharedText(); if (t) window.onSharedText(t); }
 
