@@ -49,6 +49,7 @@ input,textarea{font:inherit;color:inherit}
 ::selection{background:color-mix(in srgb,var(--accent) 28%,transparent)}
 :focus{outline:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
+input:focus-visible,textarea:focus-visible{outline:none}
 
 .icon-btn{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--muted)}
 .icon-btn:active{background:var(--press)}
@@ -57,6 +58,8 @@ input,textarea{font:inherit;color:inherit}
 /* ---------- list ---------- */
 .list{padding:0 14px 120px}
 .list-head{display:flex;align-items:flex-end;justify-content:space-between;padding:30px 8px 4px}
+.head-tools{display:flex;gap:2px;margin-inline-end:-6px}
+.fs-btn .ic-exit,.is-fs .fs-btn .ic-enter{display:none}.is-fs .fs-btn .ic-exit{display:block}
 .list-head h1{font-family:var(--serif);font-weight:700;font-size:38px;line-height:1.1;margin:0}
 .count{margin:2px 8px 18px;color:var(--faint);font-size:14px;min-height:21px}
 .search{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;margin:0 2px 14px;border-radius:24px;background:var(--field);color:var(--muted)}
@@ -154,9 +157,12 @@ html{touch-action:manipulation}
 <main id="list" class="list">
   <header class="list-head">
     <h1>פתקים</h1>
-    <button id="btnSettings" class="icon-btn" aria-label="הגדרות">
-      <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
-    </button>
+    <div class="head-tools">
+      <button class="icon-btn fs-btn" aria-label="מסך מלא" hidden><svg class="ic-enter" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="ic-exit" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
+      <button id="btnSettings" class="icon-btn" aria-label="הגדרות">
+        <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+      </button>
+    </div>
   </header>
   <p id="count" class="count"></p>
   <div id="install" class="install" hidden>
@@ -184,6 +190,7 @@ html{touch-action:manipulation}
       <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </button>
     <span class="spacer"></span>
+    <button class="icon-btn fs-btn" aria-label="מסך מלא" hidden><svg class="ic-enter" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="ic-exit" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
     <button id="btnPin" class="icon-btn" aria-label="הצמדה לראש הרשימה" aria-pressed="false">
       <svg viewBox="0 0 24 24"><path d="M7 3.5h10v17l-5-4-5 4z"/></svg>
     </button>
@@ -237,7 +244,7 @@ const WEB = !A;                            // running as an installed web app
 const KEY = 'pitkaot.v1';
 const SIZE_MIN = 15, SIZE_MAX = 26;
 
-const state = { notes: [], settings: { theme: 'auto', font: 'sans', size: 18 } };
+const state = { notes: [], settings: { theme: 'auto', font: 'sans', size: 18, fullscreen: false } };
 let current = null, currentIsNew = false, saveTimer = null, listScroll = 0, query = '', persistAsked = false, afterLeave = null;
 
 /* ---------- storage ---------- */
@@ -532,6 +539,39 @@ window.onSharedText = json => {
   openEditor(n, false);
   snack('נוצר פתק חדש מהטקסט ששיתפת');
 };
+
+/* ---------- full screen ---------- */
+// The button hides the phone's status bar and navigation bar. The choice is remembered:
+// while it is on, the next tap brings full screen back after the phone has left it
+// (reopening the app, or a swipe/back gesture), because browsers only allow it after a tap.
+const fsOk = !!(document.fullscreenEnabled && root.requestFullscreen);
+const fsButtons = document.querySelectorAll('.fs-btn');
+function enterFullscreen() {
+  return root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+}
+function syncFullscreen() {
+  const on = !!document.fullscreenElement;
+  root.classList.toggle('is-fs', on);
+  fsButtons.forEach(b => b.setAttribute('aria-label', on ? 'יציאה ממסך מלא' : 'מסך מלא'));
+}
+fsButtons.forEach(b => {
+  b.hidden = !fsOk;
+  b.addEventListener('mousedown', e => e.preventDefault());   // keep the keyboard open while writing
+  b.addEventListener('click', () => {
+    if (document.fullscreenElement) {
+      state.settings.fullscreen = false;
+      document.exitFullscreen().catch(() => {});
+    } else {
+      state.settings.fullscreen = true;
+      enterFullscreen();
+    }
+    persist();
+  });
+});
+document.addEventListener('fullscreenchange', syncFullscreen);
+document.addEventListener('click', e => {
+  if (fsOk && state.settings.fullscreen && !document.fullscreenElement && !e.target.closest('.fs-btn')) enterFullscreen();
+}, true);
 
 /* ---------- snackbar ---------- */
 let snackTimer = null;
