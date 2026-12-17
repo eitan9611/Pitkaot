@@ -87,11 +87,6 @@ input:focus-visible,textarea:focus-visible{outline:none}
 .fab:active{transform:scale(.94)}
 body.snack-on .fab{transform:translateY(-70px)}
 
-.install{display:flex;align-items:center;gap:10px;margin:0 2px 14px;padding:12px 14px;padding-inline-start:16px;border-radius:18px;background:color-mix(in srgb,var(--accent) 12%,var(--paper))}
-.install p{flex:1;margin:0;font-size:15px;line-height:1.45}
-.install .go{padding:9px 16px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:500;font-size:15px}
-.install .x{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--muted)}
-.install .x svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
 button,.note,.list-head h1,.count{-webkit-user-select:none;user-select:none}
 html{touch-action:manipulation}
 
@@ -209,11 +204,6 @@ html{touch-action:manipulation}
     </div>
   </header>
   <p id="count" class="count"></p>
-  <div id="install" class="install" hidden>
-    <p>אפשר להוסיף את הפתקים למסך הבית ולפתוח אותם כמו אפליקציה.</p>
-    <button id="btnInstall" class="go">הוספה</button>
-    <button id="btnInstallClose" class="x" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  </div>
   <label class="search">
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
     <input id="q" type="search" dir="rtl" placeholder="חיפוש בפתקים" autocomplete="off" enterkeyhint="search">
@@ -1023,7 +1013,7 @@ try { skipLock = sessionStorage.getItem('pitkaot.skipLock') === '1'; sessionStor
 if (lockOn() && !skipLock) showLock('unlock');
 
 /* ---------- updates ---------- */
-const APP_VERSION = '17.12.2026, 19:55';
+const APP_VERSION = '18.12.2026, 00:15';
 $('#appVersion').textContent = `גרסה מ־${APP_VERSION}`;
 function askForUpdate() {
   try { const c = navigator.serviceWorker && navigator.serviceWorker.controller; if (c) c.postMessage('check'); } catch (e) {}
@@ -1058,15 +1048,8 @@ if (WEB) {
 
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   $('#installHint').hidden = standalone;
-  let installEvt = null;
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#install').hidden = false; });
-  $('#btnInstall').addEventListener('click', () => {
-    if (!installEvt) return;
-    installEvt.prompt();
-    installEvt.userChoice.finally(() => { installEvt = null; $('#install').hidden = true; });
-  });
-  $('#btnInstallClose').addEventListener('click', () => { $('#install').hidden = true; });
-  window.addEventListener('appinstalled', () => { $('#install').hidden = true; $('#installHint').hidden = true; });
+  window.addEventListener('beforeinstallprompt', e => e.preventDefault());   // no install banners
+  window.addEventListener('appinstalled', () => { $('#installHint').hidden = true; });
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
