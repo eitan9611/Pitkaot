@@ -21,6 +21,7 @@
   --field:#E6EAEE; --press:#E8ECF0; --accent:#2B5A86; --accent-ink:#FFFFFF;
   --snack:#18212B; --snack-ink:#F3F5F7; --snack-action:#A9CBEE;
   --scrim:rgba(16,24,33,.38); --fab-shadow:0 8px 20px rgba(43,90,134,.32);
+  --c-sage:#7FA187; --c-sand:#C2A46E; --c-rose:#C98B8B; --c-lilac:#9A8CC4; --c-sky:#7FA3C8; --c-peach:#CF9C7B;
   --body-size:18px; --body-font:"Heebo",system-ui,sans-serif; --body-lh:1.75;
   --serif:"Frank","Noto Serif Hebrew",serif;
   color-scheme:light;
@@ -29,6 +30,7 @@
   --paper:#0F141A; --sheet:#141A21; --ink:#E3E7EC; --muted:#99A3AF; --faint:#6C7682;
   --field:#1C232C; --press:#1A2129; --accent:#8EB3DB; --accent-ink:#0F141A;
   --snack:#E3E7EC; --snack-ink:#0F141A; --snack-action:#2B5A86;
+  --c-sage:#9DB8A2; --c-sand:#D3BD92; --c-rose:#D6A8A8; --c-lilac:#B4A9D6; --c-sky:#A0BEDA; --c-peach:#DDB497;
   --scrim:rgba(0,0,0,.55); --fab-shadow:0 8px 20px rgba(0,0,0,.45);
   color-scheme:dark;
 }
@@ -107,6 +109,12 @@ html{touch-action:manipulation}
 .chip.add{background:none;border:1.5px dashed var(--faint)}
 .chip-input{flex:none;width:140px;height:36px;padding:0 14px;border-radius:18px;border:1.5px solid var(--accent);background:var(--sheet);color:var(--ink);font-size:16px}
 .ed-tags{margin-bottom:16px}
+.n-dot{flex:none;align-self:center;width:9px;height:9px;border-radius:50%;margin-inline-end:-2px}
+.swatch,.swatch-btn{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.swatch-btn{background:var(--field)}
+.swatch-btn i,.swatch i{display:block;width:16px;height:16px;border-radius:50%}
+.swatch-btn i.none,.swatch i.none{border:1.5px solid var(--faint)}
+.swatch[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
 .n-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .n-tags span{font-size:13px;line-height:1;padding:5px 10px;border-radius:10px;background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent)}
 .dim-btn[aria-pressed=true],#btnBullet[aria-pressed=true]{color:var(--accent)}
@@ -329,11 +337,14 @@ let current = null, currentIsNew = false, saveTimer = null, listScroll = 0, quer
 /* ---------- storage ---------- */
 const isEmpty = n => !n.title.trim() && !n.body.trim();
 const validNote = n => n && typeof n.id === 'string' && (typeof n.title === 'string' || typeof n.body === 'string');
+const COLORS = ['sage', 'sand', 'rose', 'lilac', 'sky', 'peach'];
+const COLOR_NAMES = { sage: 'ירוק', sand: 'חול', rose: 'ורוד', lilac: 'סגול', sky: 'תכלת', peach: 'אפרסק' };
 const cleanTag = t => String(t).replace(/^#+/, '').replace(/\s+/g, ' ').trim().slice(0, 24);
 const normalize = n => ({
   id: n.id, title: String(n.title || ''), body: String(n.body || ''),
   created: +n.created || Date.now(), updated: +n.updated || Date.now(), pinned: !!n.pinned,
-  tags: Array.isArray(n.tags) ? [...new Set(n.tags.map(cleanTag).filter(Boolean))] : []
+  tags: Array.isArray(n.tags) ? [...new Set(n.tags.map(cleanTag).filter(Boolean))] : [],
+  color: COLORS.includes(n.color) ? n.color : ''
 });
 function load() {
   let raw = '';
@@ -422,7 +433,7 @@ function renderList() {
     if (n.pinned) sawPinned = true;
     const p = parts(n);
     html += `<li><button class="note${n.pinned ? ' pinned' : ''}" data-id="${esc(n.id)}">`
-      + `<span class="n-top"><span class="n-title" dir="${textDir(p.title)}">${esc(p.title)}</span><time class="n-time">${listDate(n.updated)}</time></span>`
+      + `<span class="n-top">${n.color ? `<span class="n-dot" style="background:var(--c-${n.color})"></span>` : ''}<span class="n-title" dir="${textDir(p.title)}">${esc(p.title)}</span><time class="n-time">${listDate(n.updated)}</time></span>`
       + (p.prev.length ? `<span class="n-prev" dir="${textDir(p.prev.join(' '))}">${p.prev.map(l => `<bdi dir="${textDir(l)}">${esc(l)}</bdi>`).join('   ')}</span>` : '')
       + (n.tags.length ? `<span class="n-tags">${n.tags.map(t => `<span>${esc(t)}</span>`).join('')}</span>` : '')
       + `</button></li>`;
@@ -465,16 +476,28 @@ $('#filters').addEventListener('click', e => {
   tagFilter = b.dataset.tag === tagFilter ? '' : b.dataset.tag;
   renderList();
 });
+let pickingColor = false;
+const dot = c => c ? `<i style="background:var(--c-${c})"></i>` : '<i class="none"></i>';
 function renderEdTags() {
   if (!current) return;
+  if (pickingColor) {
+    $('#edTags').innerHTML = ['', ...COLORS].map(c =>
+      `<button class="swatch" data-color="${c}" aria-pressed="${c === current.color}" aria-label="${c ? COLOR_NAMES[c] : 'בלי צבע'}">${dot(c)}</button>`).join('');
+    return;
+  }
   const others = allTags().filter(t => !current.tags.includes(t));
-  $('#edTags').innerHTML = current.tags.map(t => chip(t, t, true)).join('') + others.map(t => chip(t, t, false)).join('')
+  $('#edTags').innerHTML = `<button class="swatch-btn" aria-label="צבע לפתק">${dot(current.color)}</button>`
+    + current.tags.map(t => chip(t, t, true)).join('') + others.map(t => chip(t, t, false)).join('')
     + '<button class="chip add" data-add="1">+ תגית</button>';
 }
 // tapping a tag while writing keeps the keyboard open
-$('#edTags').addEventListener('mousedown', e => { if (e.target.closest('.chip')) e.preventDefault(); });
+$('#edTags').addEventListener('mousedown', e => { if (e.target.closest('.chip,.swatch,.swatch-btn')) e.preventDefault(); });
 $('#edTags').addEventListener('click', e => {
-  const b = e.target.closest('.chip'); if (!b || !current) return;
+  if (!current) return;
+  if (e.target.closest('.swatch-btn')) { pickingColor = true; renderEdTags(); return; }
+  const sw = e.target.closest('.swatch');
+  if (sw) { current.color = sw.dataset.color; pickingColor = false; touch(); renderEdTags(); return; }
+  const b = e.target.closest('.chip'); if (!b) return;
   if (b.dataset.add) { startNewTag(b); return; }
   const t = b.dataset.tag;
   current.tags = current.tags.includes(t) ? current.tags.filter(x => x !== t) : [...current.tags, t];
@@ -553,7 +576,7 @@ function autosize() {
 function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function createNote(title = '', body = '') {
   const now = Date.now();
-  const n = { id: newId(), title, body, created: now, updated: now, pinned: false, tags: [] };
+  const n = { id: newId(), title, body, created: now, updated: now, pinned: false, tags: [], color: '' };
   state.notes.push(n);
   return n;
 }
@@ -582,6 +605,7 @@ function openEditor(n, isNew) {
   listScroll = window.scrollY;
   current = n; currentIsNew = isNew;
   titleEl.value = n.title; bodyEl.value = n.body; syncDirs();
+  pickingColor = false;
   updatePin(); updateMeta(); renderEdTags();
   show('editor'); window.scrollTo(0, 0); autosize();
   if (WEB) history.pushState({ s: 'editor' }, '');
@@ -1013,7 +1037,7 @@ try { skipLock = sessionStorage.getItem('pitkaot.skipLock') === '1'; sessionStor
 if (lockOn() && !skipLock) showLock('unlock');
 
 /* ---------- updates ---------- */
-const APP_VERSION = '18.12.2026, 00:15';
+const APP_VERSION = '18.12.2026, 00:25';
 $('#appVersion').textContent = `גרסה מ־${APP_VERSION}`;
 function askForUpdate() {
   try { const c = navigator.serviceWorker && navigator.serviceWorker.controller; if (c) c.postMessage('check'); } catch (e) {}
