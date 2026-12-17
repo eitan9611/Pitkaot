@@ -64,7 +64,7 @@ input:focus-visible,textarea:focus-visible{outline:none}
 .count{margin:2px 8px 18px;color:var(--faint);font-size:14px;min-height:21px}
 .search{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;margin:0 2px 14px;border-radius:24px;background:var(--field);color:var(--muted)}
 .search svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round}
-.search input{flex:1;min-width:0;border:0;background:none;font-size:16px;color:var(--ink);height:100%;unicode-bidi:plaintext;text-align:start}
+.search input{flex:1;min-width:0;border:0;background:none;font-size:16px;color:var(--ink);height:100%;text-align:start}
 .search input::placeholder{color:var(--faint)}
 .search input::-webkit-search-cancel-button{display:none}
 .search .clear{width:32px;height:32px;margin-inline-end:-8px;display:grid;place-items:center;border-radius:50%;color:var(--muted)}
@@ -73,7 +73,7 @@ input:focus-visible,textarea:focus-visible{outline:none}
 .note{position:relative;display:block;width:100%;text-align:start;padding:14px 18px 15px;border-radius:18px}
 .note:active{background:var(--press)}
 .n-top{display:flex;align-items:baseline;gap:12px}
-.n-title{flex:1;min-width:0;font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext;text-align:start}
+.n-title{flex:1;min-width:0;font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}
 .n-time{flex:none;font-size:13px;color:var(--faint)}
 .n-prev{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;color:var(--muted);font-size:15px;line-height:1.55;text-align:start;overflow-wrap:anywhere;white-space:pre-wrap}
 .note.pinned::before{content:"";position:absolute;inset-inline-start:3px;top:16px;width:4px;height:26px;border-radius:0 0 2px 2px;background:var(--accent);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
@@ -102,7 +102,7 @@ html{touch-action:manipulation}
 #btnPin[aria-pressed=true]{color:var(--accent)}
 #btnPin[aria-pressed=true] svg{fill:currentColor}
 .ed-body{padding:6px 24px 45vh;cursor:text}
-.ed-title{display:block;width:100%;border:0;background:none;padding:6px 0 4px;font-family:var(--serif);font-weight:600;font-size:27px;line-height:1.35;unicode-bidi:plaintext;text-align:start;caret-color:var(--accent)}
+.ed-title{display:block;width:100%;border:0;background:none;padding:6px 0 4px;font-family:var(--serif);font-weight:600;font-size:27px;line-height:1.35;text-align:start;caret-color:var(--accent)}
 .ed-title::placeholder,.ed-text::placeholder{color:var(--faint);opacity:1}
 .ed-meta{display:flex;gap:14px;margin:0 0 10px;font-size:13px;color:var(--faint);min-height:20px}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;margin:0 0 14px}
@@ -124,7 +124,7 @@ html{touch-action:manipulation}
 .ed-text{
   display:block;width:100%;min-height:55vh;border:0;background:none;padding:0;margin:0;resize:none;overflow:hidden;
   font-family:var(--body-font);font-size:var(--body-size);line-height:var(--body-lh);
-  unicode-bidi:plaintext;text-align:start;white-space:pre-wrap;overflow-wrap:break-word;
+  text-align:start;white-space:pre-wrap;overflow-wrap:break-word;
   caret-color:var(--accent);field-sizing:content;
 }
 
@@ -143,7 +143,7 @@ html{touch-action:manipulation}
 .stepper button:active{background:var(--sheet)}
 .stepper .sm{font-size:15px}.stepper .lg{font-size:23px}
 .stepper output{min-width:34px;text-align:center;font-size:15px;color:var(--muted)}
-.sample{margin:6px 0 4px;padding:14px 16px;border-radius:16px;background:var(--paper);font-family:var(--body-font);font-size:var(--body-size);line-height:var(--body-lh);unicode-bidi:plaintext;white-space:pre-line;text-align:start}
+.sample{margin:6px 0 4px;padding:14px 16px;border-radius:16px;background:var(--paper);font-family:var(--body-font);font-size:var(--body-size);line-height:var(--body-lh);white-space:pre-line;text-align:start}
 .backup{margin-top:22px}
 .backup p{margin:0 0 12px;color:var(--muted);font-size:15px;line-height:1.6}
 .btn{display:block;width:100%;text-align:center;padding:14px;border-radius:16px;font-size:16px;font-weight:500;background:var(--field);margin-top:8px}
@@ -189,7 +189,7 @@ html{touch-action:manipulation}
   </div>
   <label class="search">
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
-    <input id="q" type="search" placeholder="חיפוש בפתקים" autocomplete="off" enterkeyhint="search">
+    <input id="q" type="search" dir="rtl" placeholder="חיפוש בפתקים" autocomplete="off" enterkeyhint="search">
     <button id="qClear" class="clear" aria-label="ניקוי החיפוש" hidden>
       <svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M6 6l12 12M18 6 6 18"/></svg>
     </button>
@@ -222,7 +222,7 @@ html{touch-action:manipulation}
     </button>
   </header>
   <div id="edBody" class="ed-body">
-    <input id="title" class="ed-title" placeholder="כותרת" autocomplete="off" enterkeyhint="next" aria-label="כותרת">
+    <input id="title" class="ed-title" dir="rtl" placeholder="כותרת" autocomplete="off" enterkeyhint="next" aria-label="כותרת">
     <p id="meta" class="ed-meta"></p>
     <div id="edTags" class="chips ed-tags"></div>
     <textarea id="body" class="ed-text" placeholder="כתיבה כאן…" dir="rtl" aria-label="תוכן הפתק"></textarea>
@@ -242,8 +242,7 @@ html{touch-action:manipulation}
   <div class="set-row"><span>גודל טקסט</span>
     <div class="stepper"><button id="sizeDown" class="sm" aria-label="הקטנת הטקסט">א</button><output id="sizeVal"></output><button id="sizeUp" class="lg" aria-label="הגדלת הטקסט">א</button></div>
   </div>
-  <div class="sample">כך ייראה הטקסט בפתקים.
-And English lines align to the left on their own.</div>
+  <div class="sample">כך ייראה הטקסט בפתקים (גם עם סוגריים, <סימנים> ו־WhatsApp באמצע).</div>
   <div class="backup">
     <p id="installHint" hidden>כדי לפתוח את הפתקים בלי שורת הכתובת: בתפריט ⋮ של כרום בוחרים „הוספה למסך הבית” או „התקנת אפליקציה”.</p>
     <p>הפתקים שמורים רק בטלפון הזה. אם מסירים את האפליקציה או מוחקים את נתוני הדפדפן הם נמחקים, ולכן כדאי לשמור מדי פעם גיבוי לקובץ.</p>
@@ -320,6 +319,14 @@ function parts(n) {
   return { title, prev };
 }
 const RTL_CHARS = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+// Any note with Hebrew in it is shown right-to-left as a whole, so brackets, < > and
+// periods stay on the correct side even when a line starts with a symbol or an English word.
+// Only text that is mostly English is shown left-to-right.
+const HEB_LETTERS = /[\u05D0-\u05EA\uFB1D-\uFB4F]/g, LAT_LETTERS = /[A-Za-z\u00C0-\u024F]/g;
+function textDir(s) {
+  const h = (s.match(HEB_LETTERS) || []).length, l = (s.match(LAT_LETTERS) || []).length;
+  return h >= l ? 'rtl' : 'ltr';
+}
 function startsRtl(s) {
   const m = s.match(/[A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/);
   return !m || RTL_CHARS.test(m[0]);
@@ -363,8 +370,8 @@ function renderList() {
     if (n.pinned) sawPinned = true;
     const p = parts(n);
     html += `<li><button class="note${n.pinned ? ' pinned' : ''}" data-id="${esc(n.id)}">`
-      + `<span class="n-top"><span class="n-title">${esc(p.title)}</span><time class="n-time">${listDate(n.updated)}</time></span>`
-      + (p.prev.length ? `<span class="n-prev" dir="${startsRtl(p.prev[0]) ? 'rtl' : 'ltr'}">${p.prev.map(l => `<bdi>${esc(l)}</bdi>`).join('   ')}</span>` : '')
+      + `<span class="n-top"><span class="n-title" dir="${textDir(p.title)}">${esc(p.title)}</span><time class="n-time">${listDate(n.updated)}</time></span>`
+      + (p.prev.length ? `<span class="n-prev" dir="${textDir(p.prev.join(' '))}">${p.prev.map(l => `<bdi dir="${textDir(l)}">${esc(l)}</bdi>`).join('   ')}</span>` : '')
       + (n.tags.length ? `<span class="n-tags">${n.tags.map(t => `<span>${esc(t)}</span>`).join('')}</span>` : '')
       + `</button></li>`;
   }
@@ -383,7 +390,7 @@ $('#notes').addEventListener('click', e => {
   const n = state.notes.find(x => x.id === b.dataset.id);
   if (n) openEditor(n, false);
 });
-$('#q').addEventListener('input', e => { query = e.target.value; $('#qClear').hidden = !query; renderList(); });
+$('#q').addEventListener('input', e => { query = e.target.value; e.target.dir = textDir(query); $('#qClear').hidden = !query; renderList(); });
 $('#qClear').addEventListener('click', e => { e.preventDefault(); query = ''; $('#q').value = ''; $('#qClear').hidden = true; renderList(); });
 
 /* ---------- tags ---------- */
@@ -522,7 +529,7 @@ function show(screen) {
 function openEditor(n, isNew) {
   listScroll = window.scrollY;
   current = n; currentIsNew = isNew;
-  titleEl.value = n.title; bodyEl.value = n.body;
+  titleEl.value = n.title; bodyEl.value = n.body; syncDirs();
   updatePin(); updateMeta(); renderEdTags();
   show('editor'); window.scrollTo(0, 0); autosize();
   if (WEB) history.pushState({ s: 'editor' }, '');
@@ -543,11 +550,13 @@ function doCloseEditor() {
   window.scrollTo(0, listScroll);
 }
 function touch() { current.updated = Date.now(); scheduleSave(); updateMeta(); }
-titleEl.addEventListener('input', () => { current.title = titleEl.value; touch(); });
+function syncDirs() { titleEl.dir = textDir(titleEl.value); bodyEl.dir = textDir(bodyEl.value); }
+titleEl.addEventListener('input', () => { current.title = titleEl.value; titleEl.dir = textDir(titleEl.value); touch(); });
 titleEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); bodyEl.focus(); bodyEl.setSelectionRange(0, 0); } });
 bodyEl.addEventListener('input', e => {
   if (e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') continueList();
   current.body = bodyEl.value; touch(); autosize();
+  const d = textDir(bodyEl.value); if (bodyEl.dir !== d) bodyEl.dir = d;
 });
 $('#edBody').addEventListener('click', e => {
   if (e.target.id === 'edBody' || e.target.id === 'meta') { bodyEl.focus(); const L = bodyEl.value.length; bodyEl.setSelectionRange(L, L); }
