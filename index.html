@@ -613,9 +613,30 @@ function doCloseEditor() {
 }
 function touch() { current.updated = Date.now(); scheduleSave(); updateMeta(); }
 function syncDirs() { titleEl.dir = textDir(titleEl.value); bodyEl.dir = textDir(bodyEl.value); }
-titleEl.addEventListener('input', () => { current.title = titleEl.value; titleEl.dir = textDir(titleEl.value); touch(); });
+/* brackets in Hebrew: the browser draws brackets mirrored in right-to-left text, so the key you
+   press looks reversed. When a bracket is typed inside Hebrew, keep its partner instead, so what
+   shows on screen is exactly the key that was pressed. */
+const MIRROR = { '(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{', '<': '>', '>': '<', '«': '»', '»': '«' };
+const LETTER_RE = /[A-Za-z\u00C0-\u024F\u05D0-\u05EA\uFB1D-\uFB4F]/, LATIN_RE = /[A-Za-z\u00C0-\u024F]/;
+let mirroring = false;
+function fixBracket(el, e) {
+  if (mirroring || e.isComposing || e.inputType !== 'insertText' || !e.data || e.data.length !== 1 || !MIRROR[e.data]) return;
+  if (el.dir !== 'rtl') return;
+  const v = el.value, pos = el.selectionStart;
+  if (pos !== el.selectionEnd || v[pos - 1] !== e.data) return;
+  let i = pos - 2;                                   // nearest letter before it on the same line
+  while (i >= 0 && v[i] !== '\n' && !LETTER_RE.test(v[i])) i--;
+  if (i >= 0 && v[i] !== '\n' && LATIN_RE.test(v[i])) return;   // inside English text: leave it
+  mirroring = true;
+  el.setSelectionRange(pos - 1, pos);
+  if (!document.execCommand('insertText', false, MIRROR[e.data])) el.setRangeText(MIRROR[e.data], pos - 1, pos, 'end');
+  el.setSelectionRange(pos, pos);
+  mirroring = false;
+}
+titleEl.addEventListener('input', e => { fixBracket(titleEl, e); current.title = titleEl.value; titleEl.dir = textDir(titleEl.value); touch(); });
 titleEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); bodyEl.focus(); bodyEl.setSelectionRange(0, 0); } });
 bodyEl.addEventListener('input', e => {
+  fixBracket(bodyEl, e);
   if (e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') continueList();
   current.body = bodyEl.value; touch(); autosize();
   const d = textDir(bodyEl.value); if (bodyEl.dir !== d) bodyEl.dir = d;
@@ -1002,7 +1023,7 @@ try { skipLock = sessionStorage.getItem('pitkaot.skipLock') === '1'; sessionStor
 if (lockOn() && !skipLock) showLock('unlock');
 
 /* ---------- updates ---------- */
-const APP_VERSION = '17.12.2026, 17:30';
+const APP_VERSION = '17.12.2026, 19:55';
 $('#appVersion').textContent = `גרסה מ־${APP_VERSION}`;
 function askForUpdate() {
   try { const c = navigator.serviceWorker && navigator.serviceWorker.controller; if (c) c.postMessage('check'); } catch (e) {}
