@@ -291,7 +291,7 @@ html{touch-action:manipulation}
   <div class="set-row"><span>מראה</span>
     <div class="seg" data-key="theme"><button data-v="auto">כמו בטלפון</button><button data-v="light">בהיר</button><button data-v="dark">כהה</button></div>
   </div>
-  <p id="samsungTip" class="set-tip" hidden>בדפדפן של סמסונג: כדי לקבל את המצב הכהה של האפליקציה, בהגדרות הדפדפן נכנסים ל־Labs ומפעילים את „Use website dark theme”. בלי זה הדפדפן מחשיך את האפליקציה בעצמו, והצבעים (כמו המרקר) יוצאים עמומים.</p>
+  <p id="samsungTip" class="set-tip" hidden>בדפדפן של סמסונג: אם הצבעים נראים עמומים, בהגדרות הדפדפן ← Webpage view and scrolling ← Dark mode מכבים את האפשרות שמחשיכה תוכן של אתרים, ובוחרים כאן „כהה”.</p>
   <div class="set-row"><span>גופן</span>
     <div class="seg" data-key="font"><button data-v="sans">נקי</button><button data-v="serif">ספרי</button></div>
   </div>
@@ -1187,7 +1187,7 @@ if (lockOn() && !skipLock) showLock('unlock');
 
 /* ---------- updates ---------- */
 $('#samsungTip').hidden = !/SamsungBrowser/i.test(navigator.userAgent);
-const APP_VERSION = '18.12.2026, 15:50';
+const APP_VERSION = '18.12.2026, 15:40';
 $('#appVersion').textContent = `גרסה מ־${APP_VERSION}`;
 function askForUpdate() {
   try { const c = navigator.serviceWorker && navigator.serviceWorker.controller; if (c) c.postMessage('check'); } catch (e) {}
