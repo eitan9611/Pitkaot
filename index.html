@@ -21,7 +21,7 @@
   --field:#E6EAEE; --press:#E8ECF0; --accent:#2B5A86; --accent-ink:#FFFFFF;
   --snack:#18212B; --snack-ink:#F3F5F7; --snack-action:#A9CBEE;
   --scrim:rgba(16,24,33,.38); --fab-shadow:0 8px 20px rgba(43,90,134,.32);
-  --mark:rgba(236,196,92,.42);
+  --mark:rgba(236,196,92,.42); --mark-edge:transparent;
   --c-sage:#7FA187; --c-sand:#C2A46E; --c-rose:#C98B8B; --c-lilac:#9A8CC4; --c-sky:#7FA3C8; --c-peach:#CF9C7B;
   --body-size:18px; --body-font:"Heebo",system-ui,sans-serif; --body-lh:1.75;
   --serif:"Frank","Noto Serif Hebrew",serif;
@@ -31,7 +31,7 @@
   --paper:#0F141A; --sheet:#141A21; --ink:#E3E7EC; --muted:#99A3AF; --faint:#6C7682;
   --field:#1C232C; --press:#1A2129; --accent:#8EB3DB; --accent-ink:#0F141A;
   --snack:#E3E7EC; --snack-ink:#0F141A; --snack-action:#2B5A86;
-  --mark:rgba(214,178,96,.30);
+  --mark:rgba(240,210,120,.42); --mark-edge:rgba(245,212,112,.9);
   --c-sage:#9DB8A2; --c-sand:#D3BD92; --c-rose:#D6A8A8; --c-lilac:#B4A9D6; --c-sky:#A0BEDA; --c-peach:#DDB497;
   --scrim:rgba(0,0,0,.55); --fab-shadow:0 8px 20px rgba(0,0,0,.45);
   color-scheme:dark;
@@ -136,7 +136,7 @@ html{touch-action:manipulation}
 }
 .ed-text{position:relative;z-index:1;min-height:55vh;background:none;resize:none;overflow:hidden;caret-color:var(--accent);field-sizing:content}
 .ed-marks{position:absolute;inset:0;color:transparent;pointer-events:none;-webkit-user-select:none;user-select:none;overflow:hidden}
-.ed-marks mark{background:var(--mark);color:transparent;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.ed-marks mark{background:var(--mark);box-shadow:inset 0 -2px 0 var(--mark-edge);color:transparent;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 #btnMark[aria-pressed=true]{color:var(--accent)}
 .ed-bar .icon-btn{width:42px}
 
@@ -1168,7 +1168,7 @@ try { skipLock = sessionStorage.getItem('pitkaot.skipLock') === '1'; sessionStor
 if (lockOn() && !skipLock) showLock('unlock');
 
 /* ---------- updates ---------- */
-const APP_VERSION = '18.12.2026, 15:20';
+const APP_VERSION = '18.12.2026, 15:15';
 $('#appVersion').textContent = `גרסה מ־${APP_VERSION}`;
 function askForUpdate() {
   try { const c = navigator.serviceWorker && navigator.serviceWorker.controller; if (c) c.postMessage('check'); } catch (e) {}
