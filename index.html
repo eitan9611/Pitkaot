@@ -46,7 +46,7 @@
   --paper:#0F141A; --sheet:#141A21; --ink:#E3E7EC; --muted:#99A3AF; --faint:#6C7682;
   --field:#1C232C; --press:#1A2129; --accent:#8EB3DB; --accent-fill:#3F6E9C; --accent-ink:#F3F5F7;
   --snack:#E3E7EC; --snack-ink:#0F141A; --snack-action:#2B5A86;
-  --mark:#6F6747; --mark-edge:#ECC862;   /* kept under Chrome's brightness cut-off, so 'darken websites' leaves them alone */
+  --mark:#7E7250; --mark-edge:transparent;   /* under Chrome's brightness cut-off, so 'darken websites' leaves it alone */
   --c-sage:#9DB8A2; --c-sand:#D3BD92; --c-rose:#D6A8A8; --c-lilac:#B4A9D6; --c-sky:#A0BEDA; --c-peach:#DDB497;
   --scrim:rgba(0,0,0,.55); --fab-shadow:0 8px 20px rgba(0,0,0,.45);
   color-scheme:dark;
@@ -1187,7 +1187,7 @@ if (lockOn() && !skipLock) showLock('unlock');
 
 /* ---------- updates ---------- */
 $('#samsungTip').hidden = !/SamsungBrowser/i.test(navigator.userAgent);
-const APP_VERSION = '18.12.2026, 15:40';
+const APP_VERSION = '18.12.2026, 15:45';
 $('#appVersion').textContent = `גרסה מ־${APP_VERSION}`;
 function askForUpdate() {
   try { const c = navigator.serviceWorker && navigator.serviceWorker.controller; if (c) c.postMessage('check'); } catch (e) {}
