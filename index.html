@@ -16,7 +16,7 @@
   } catch (e) {}
 })();
 </script>
-<meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>פתקים</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -51,6 +51,7 @@
   --scrim:rgba(0,0,0,.55); --fab-shadow:0 8px 20px rgba(0,0,0,.45);
   color-scheme:dark;
 }
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark}}
 [data-font=serif]{--body-font:var(--serif); --body-lh:1.85}
 
 *{box-sizing:border-box}
@@ -203,6 +204,7 @@ html{touch-action:manipulation}
 .btn-small{padding:9px 14px;border-radius:12px;background:var(--field);font-size:15px}
 .btn-small:active{background:var(--press)}
 .lock-set{margin-top:10px}
+.set-tip{margin:-4px 0 8px;padding:10px 12px;border-radius:12px;background:var(--paper);color:var(--muted);font-size:14px;line-height:1.55}
 .app-version{margin:20px 0 0;text-align:center;color:var(--faint);font-size:13px}
 @media (prefers-reduced-motion:no-preference){
   .dots.shake{animation:shake .35s}
@@ -289,6 +291,7 @@ html{touch-action:manipulation}
   <div class="set-row"><span>מראה</span>
     <div class="seg" data-key="theme"><button data-v="auto">כמו בטלפון</button><button data-v="light">בהיר</button><button data-v="dark">כהה</button></div>
   </div>
+  <p id="samsungTip" class="set-tip" hidden>בדפדפן של סמסונג: כדי לקבל את המצב הכהה של האפליקציה, בהגדרות הדפדפן נכנסים ל־Labs ומפעילים את „Use website dark theme”. בלי זה הדפדפן מחשיך את האפליקציה בעצמו, והצבעים (כמו המרקר) יוצאים עמומים.</p>
   <div class="set-row"><span>גופן</span>
     <div class="seg" data-key="font"><button data-v="sans">נקי</button><button data-v="serif">ספרי</button></div>
   </div>
@@ -1183,7 +1186,8 @@ try { skipLock = sessionStorage.getItem('pitkaot.skipLock') === '1'; sessionStor
 if (lockOn() && !skipLock) showLock('unlock');
 
 /* ---------- updates ---------- */
-const APP_VERSION = '18.12.2026, 15:40';
+$('#samsungTip').hidden = !/SamsungBrowser/i.test(navigator.userAgent);
+const APP_VERSION = '18.12.2026, 15:50';
 $('#appVersion').textContent = `גרסה מ־${APP_VERSION}`;
 function askForUpdate() {
   try { const c = navigator.serviceWorker && navigator.serviceWorker.controller; if (c) c.postMessage('check'); } catch (e) {}
