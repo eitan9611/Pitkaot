@@ -2,6 +2,21 @@
 <html lang="he" dir="rtl" data-theme="light" data-font="sans" data-app="pitkaot">
 <head>
 <meta charset="utf-8">
+<script>
+/* If Chrome is set to darken websites, notice it (before turning that off below), so the app
+   uses its own dark theme instead of Chrome's automatic darkening, which muddies the colours. */
+(function () {
+  try {
+    var d = document.createElement('div');
+    d.style.cssText = 'display:none;background-color:canvas;color-scheme:light';
+    document.documentElement.appendChild(d);
+    var bg = getComputedStyle(d).backgroundColor;
+    d.remove();
+    window.__autoDark = bg !== 'rgb(255, 255, 255)';
+  } catch (e) {}
+})();
+</script>
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>פתקים</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -18,7 +33,7 @@
 
 :root{
   --paper:#F3F5F7; --sheet:#FFFFFF; --ink:#18212B; --muted:#5F6B79; --faint:#8F99A5;
-  --field:#E6EAEE; --press:#E8ECF0; --accent:#2B5A86; --accent-ink:#FFFFFF;
+  --field:#E6EAEE; --press:#E8ECF0; --accent:#2B5A86; --accent-fill:#2B5A86; --accent-ink:#FFFFFF;
   --snack:#18212B; --snack-ink:#F3F5F7; --snack-action:#A9CBEE;
   --scrim:rgba(16,24,33,.38); --fab-shadow:0 8px 20px rgba(43,90,134,.32);
   --mark:rgba(236,196,92,.42); --mark-edge:transparent;
@@ -29,9 +44,9 @@
 }
 [data-theme=dark]{
   --paper:#0F141A; --sheet:#141A21; --ink:#E3E7EC; --muted:#99A3AF; --faint:#6C7682;
-  --field:#1C232C; --press:#1A2129; --accent:#8EB3DB; --accent-ink:#0F141A;
+  --field:#1C232C; --press:#1A2129; --accent:#8EB3DB; --accent-fill:#3F6E9C; --accent-ink:#F3F5F7;
   --snack:#E3E7EC; --snack-ink:#0F141A; --snack-action:#2B5A86;
-  --mark:rgba(240,210,120,.42); --mark-edge:rgba(245,212,112,.9);
+  --mark:#6F6747; --mark-edge:#ECC862;   /* kept under Chrome's brightness cut-off, so 'darken websites' leaves them alone */
   --c-sage:#9DB8A2; --c-sand:#D3BD92; --c-rose:#D6A8A8; --c-lilac:#B4A9D6; --c-sky:#A0BEDA; --c-peach:#DDB497;
   --scrim:rgba(0,0,0,.55); --fab-shadow:0 8px 20px rgba(0,0,0,.45);
   color-scheme:dark;
@@ -86,7 +101,7 @@ input:focus-visible,textarea:focus-visible{outline:none}
 .empty{margin:56px 24px 0;text-align:center;color:var(--muted);font-size:17px;line-height:1.7}
 .empty b{font-family:var(--serif);font-weight:600;display:block;color:var(--ink);font-size:22px;margin-bottom:4px}
 
-.fab{position:fixed;bottom:26px;inset-inline-end:22px;width:62px;height:62px;border-radius:21px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:var(--fab-shadow);transition:transform .2s ease}
+.fab{position:fixed;bottom:26px;inset-inline-end:22px;width:62px;height:62px;border-radius:21px;background:var(--accent-fill);color:var(--accent-ink);display:grid;place-items:center;box-shadow:var(--fab-shadow);transition:transform .2s ease}
 .fab svg{width:28px;height:28px;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;fill:none}
 .fab:active{transform:scale(.94)}
 body.snack-on .fab{transform:translateY(-70px)}
@@ -107,7 +122,7 @@ html{touch-action:manipulation}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;margin:0 0 14px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;height:36px;padding:0 15px;border-radius:18px;background:var(--field);color:var(--muted);font-size:15px;white-space:nowrap}
-.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.chip[aria-pressed=true]{background:var(--accent-fill);color:var(--accent-ink)}
 .chip.add{background:none;border:1.5px dashed var(--faint)}
 .chip-input{flex:none;width:140px;height:36px;padding:0 14px;border-radius:18px;border:1.5px solid var(--accent);background:var(--sheet);color:var(--ink);font-size:16px}
 .ed-tags{margin-bottom:16px}
@@ -160,7 +175,7 @@ html{touch-action:manipulation}
 .backup p{margin:0 0 12px;color:var(--muted);font-size:15px;line-height:1.6}
 .btn{display:block;width:100%;text-align:center;padding:14px;border-radius:16px;font-size:16px;font-weight:500;background:var(--field);margin-top:8px}
 .btn:active{background:var(--press)}
-.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.primary{background:var(--accent-fill);color:var(--accent-ink)}
 
 /* ---------- snackbar ---------- */
 .snack{position:fixed;bottom:22px;inset-inline:14px;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px;padding-inline-start:18px;min-height:52px;border-radius:16px;background:var(--snack);color:var(--snack-ink);font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
@@ -780,7 +795,7 @@ $('#btnDelete').addEventListener('click', () => {
 /* ---------- settings ---------- */
 function systemDark() {
   try { if (A && A.isSystemDark) return !!A.isSystemDark(); } catch (e) {}
-  return matchMedia('(prefers-color-scheme: dark)').matches;
+  return window.__autoDark === true || matchMedia('(prefers-color-scheme: dark)').matches;
 }
 function applySettings() {
   const s = state.settings;
@@ -1168,7 +1183,7 @@ try { skipLock = sessionStorage.getItem('pitkaot.skipLock') === '1'; sessionStor
 if (lockOn() && !skipLock) showLock('unlock');
 
 /* ---------- updates ---------- */
-const APP_VERSION = '18.12.2026, 15:15';
+const APP_VERSION = '18.12.2026, 15:40';
 $('#appVersion').textContent = `גרסה מ־${APP_VERSION}`;
 function askForUpdate() {
   try { const c = navigator.serviceWorker && navigator.serviceWorker.controller; if (c) c.postMessage('check'); } catch (e) {}
